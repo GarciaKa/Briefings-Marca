@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Briefing Estratégico de Identidade Visual</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+
+background:#0f0f10;
+color:white;
+
+height:100vh;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+}
+
+.app{
+
+width:700px;
+
+background:rgba(255,255,255,0.05);
+
+backdrop-filter:blur(20px);
+
+border-radius:20px;
+
+padding:50px;
+
+box-shadow:0 30px 80px rgba(0,0,0,0.6);
+
+}
+
+h1{
+font-size:28px;
+margin-bottom:10px;
+}
+
+.description{
+
+color:#bbb;
+margin-bottom:30px;
+
+}
+
+.question{
+
+margin-bottom:25px;
+
+}
+
+.options label{
+
+display:block;
+
+padding:12px;
+
+border-radius:8px;
+
+margin-bottom:10px;
+
+background:#1b1b1d;
+
+cursor:pointer;
+
+transition:.2s;
+
+}
+
+.options label:hover{
+
+background:#2a2a2d;
+
+transform:scale(1.02);
+
+}
+
+input[type=text]{
+
+width:100%;
+
+padding:14px;
+
+background:#1c1c1e;
+
+border:none;
+
+border-radius:8px;
+
+color:white;
+
+}
+
+button{
+
+margin-top:20px;
+
+padding:14px;
+
+width:100%;
+
+border:none;
+
+border-radius:10px;
+
+background:white;
+
+color:black;
+
+font-weight:600;
+
+cursor:pointer;
+
+}
+
+.progress{
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:5px;
+
+background:#222;
+
+}
+
+.progress-bar{
+
+height:5px;
+
+width:0%;
+
+background:white;
+
+transition:.4s;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="app">
+
+<h1>Briefing Estratégico de Identidade Visual</h1>
+
+<p class="description">
+
+Este formulário faz parte da etapa estratégica do desenvolvimento da sua marca.
+As respostas vão permitir compreender o posicionamento, personalidade, objetivos e percepção desejada.
+
+</p>
+
+<div id="questionContainer"></div>
+
+<button id="nextBtn">Continuar</button>
+
+</div>
+
+<script>
+
+const questions=[
+
+{type:"text",title:"1. Segmento da empresa",name:"segmento"},
+
+{type:"radio",title:"2. Tempo de mercado",name:"tempo",
+options:["Ainda vou lançar","0 a 1 ano","1 a 3 anos","3+ anos"]},
+
+{type:"radio",title:"3. Seu negócio hoje está em qual fase?",name:"fase",
+options:["Começando do zero","Crescendo","Estável","Precisa de reposicionamento"]},
+
+{type:"checkbox",limit:3,title:"4. Como você quer que sua marca seja percebida?",name:"percepcao",
+options:["Premium","Acessível","Moderna","Tradicional","Inovadora","Sofisticada","Minimalista","Criativa","Forte / Autoridade","Delicada"]},
+
+{type:"radio",title:"5. Sua marca é mais:",name:"marca",
+options:["Racional e estratégica","Emocional e inspiradora","Divertida e leve","Séria e institucional"]},
+
+{type:"radio",title:"6. Você quer que sua marca transmita principalmente:",name:"transmitir",
+options:["Confiança","Exclusividade","Proximidade","Luxo","Energia","Espiritualidade","Segurança"]},
+
+{type:"radio",title:"7. Seu público principal é:",name:"publico",
+options:["Mulheres","Homens","Ambos","Empresas"]},
+
+{type:"radio",title:"8. Faixa etária predominante:",name:"idade",
+options:["18–25","25–35","35–45","45+"]},
+
+{type:"radio",title:"9. Seu cliente compra mais por:",name:"compra",
+options:["Preço","Qualidade","Status","Necessidade","Identificação com a marca"]},
+
+{type:"checkbox",title:"10. O que você mais deseja com essa identidade visual?",name:"objetivo",
+options:["Profissionalizar minha marca","Aumentar vendas","Reposicionar no mercado","Atrair público mais qualificado","Transmitir mais autoridade"]},
+
+{type:"checkbox",title:"11. Onde sua marca será mais usada?",name:"uso",
+options:["Instagram","Fachada","Embalagens","Papelaria","Site","Uniformes"]},
+
+{type:"radio",title:"12. Qual estilo você prefere?",name:"estilo",
+options:["Minimalista","Elegante","Moderno","Ousado","Clássico","Clean e neutro"]},
+
+{type:"checkbox",title:"13. Cores que você MAIS gosta",name:"cores_mais",
+options:["Preto","Branco","Azul","Verde","Vermelho","Rosa","Roxo","Laranja","Amarelo","Tons terrosos","Tons pastéis"]},
+
+{type:"checkbox",title:"14. Cores que você NÃO quer usar",name:"cores_menos",
+options:["Preto","Branco","Azul","Verde","Vermelho","Rosa","Roxo","Laranja","Amarelo","Tons terrosos","Tons pastéis"]},
+
+{type:"radio",title:"15. Sua marca precisa ter:",name:"marca_tipo",
+options:["Símbolo + nome","Apenas nome estilizado","Monograma","Mascote","Ainda não sei"]},
+
+{type:"radio",title:"15.1 Caso escolha mascote:",name:"mascote",
+options:["Divertido e carismático","Fofo e amigável","Forte e marcante","Elegante e sofisticado","Ainda não sei"]},
+
+{type:"radio",title:"16. Você quer se diferenciar sendo:",name:"diferenciar",
+options:["Mais moderno","Mais sofisticado","Mais acessível","Mais exclusivo","Mais criativo"]},
+
+{type:"radio",title:"17. Se sua marca fosse uma pessoa:",name:"persona",
+options:["Executiva elegante","Influencer moderna","Professora confiável","Amiga divertida","Líder inspiradora"]},
+
+{type:"text",title:"18. Quando alguém olhar sua marca, você quer que pense:",name:"percepcao_final"},
+
+{type:"text",title:"19. Existe algo importante que não foi perguntado?",name:"extra"}
+
+]
+
+let step=0
+
+const container=document.getElementById("questionContainer")
+
+const nextBtn=document.getElementById("nextBtn")
+
+const answers=JSON.parse(localStorage.getItem("briefing"))||{}
+
+function render(){
+
+const q=questions[step]
+
+let html=`<div class="question"><h2>${q.title}</h2>`
+
+if(q.type==="text"){
+
+html+=`<input id="input">`
+
+}
+
+if(q.type==="radio"){
+
+html+=`<div class="options">`
+
+q.options.forEach(o=>{
+
+html+=`<label><input type="radio" name="opt" value="${o}"> ${o}</label>`
+
+})
+
+html+=`</div>`
+
+}
+
+if(q.type==="checkbox"){
+
+html+=`<div class="options">`
+
+q.options.forEach(o=>{
+
+html+=`<label><input type="checkbox" value="${o}"> ${o}</label>`
+
+})
+
+html+=`</div>`
+
+}
+
+html+=`</div>`
+
+container.innerHTML=html
+
+updateProgress()
+
+}
+
+function updateProgress(){
+
+const percent=(step/questions.length)*100
+
+document.getElementById("progressBar").style.width=percent+"%"
+
+}
+
+nextBtn.onclick=()=>{
+
+const q=questions[step]
+
+if(q.type==="text"){
+
+answers[q.name]=document.getElementById("input").value
+
+}
+
+if(q.type==="radio"){
+
+const selected=document.querySelector("input[name=opt]:checked")
+
+answers[q.name]=selected?.value
+
+}
+
+if(q.type==="checkbox"){
+
+answers[q.name]=[...document.querySelectorAll("input[type=checkbox]:checked")]
+
+.map(e=>e.value)
+
+}
+
+localStorage.setItem("briefing",JSON.stringify(answers))
+
+step++
+
+if(step>=questions.length){
+    fetch("https://script.google.com/macros/s/AKfycbwR4yR_27fnc-5zYIdNE6FLMi1v_q63bZOBY-zTuk-73uHixYLQCS5GTOSv-ug-ASYU/exec",{
+
+method:"POST",
+
+body:JSON.stringify(answers)
+
+})
+
+container.innerHTML="<h2>Obrigado! Respostas registradas.</h2>"
+
+nextBtn.style.display="none"
+
+localStorage.removeItem("briefing")
+
+return
+}
+
+render()
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
